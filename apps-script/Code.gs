@@ -11,6 +11,10 @@
  * Nødløsning: sæt Config!status til "lukket" direkte i arket.
  */
 
+// ID på Google Sheet'et (fra URL'en .../spreadsheets/d/<ID>/edit).
+// Kan stå tom, hvis scriptet er oprettet via Udvidelser → Apps Script i arket.
+var SHEET_ID = '';
+
 var RULES = { TOTAL: 26, MAX_PER_MENU: 8 };
 var SHEETS = { CONFIG: 'Config', PEOPLE: 'Deltagere', MENUS: 'Menuer', VOTES: 'Stemmer' };
 var CLOSED_VALUES = ['lukket', 'closed', 'luk'];
@@ -19,7 +23,7 @@ var CLOSED_VALUES = ['lukket', 'closed', 'luk'];
 
 /** Kør én gang fra editoren: opretter faner og overskrifter. Rører ikke eksisterende data. */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = ss_();
   ensureSheet_(ss, SHEETS.CONFIG, ['Nøgle', 'Værdi'], [
     ['titel', 'Nytårsmenu 2026'],
     ['deadline', ''],
@@ -83,8 +87,12 @@ function handle_(fn) {
 
 // ---------- Data ----------
 
+function ss_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function sheet_(name) {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  var sh = ss_().getSheetByName(name);
   if (!sh) throw new Error('Fanen "' + name + '" mangler – kør setup().');
   return sh;
 }

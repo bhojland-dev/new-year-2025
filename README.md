@@ -28,6 +28,7 @@ Uden backend-URL kører siden i **demo-tilstand** (data gemmes kun i browseren, 
    - *Udfør som:* **Mig**
    - *Hvem har adgang:* **Alle**
    Klik **Implementer** og kopiér **Webapp-URL'en** (slutter på `/exec`).
+   > Hvis `setup` fejler med *Cannot read properties of null*, er scriptet ikke bundet til arket. Sæt så `SHEET_ID` øverst i `Code.gs` til arkets ID.
 7. Indsæt URL'en i [`config.js`](config.js) i stedet for `PASTE_APPS_SCRIPT_WEB_APP_URL_HERE` og commit.
 
 > **Ændrer du senere i `Code.gs`:** brug **Implementer → Administrer implementeringer → ✏️ → Version: Ny version**. Så bevares samme URL.
