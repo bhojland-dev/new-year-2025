@@ -111,6 +111,18 @@ main { max-width: 720px; margin: 0 auto 32px; }
 .stepper button:not(:disabled):hover { background: rgba(232,201,130,.15); }
 .stepper .val { width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+/* Kvittering */
+.receipt { margin-top: 6px; }
+.receipt label { display: block; margin-bottom: 8px; }
+.receipt input {
+  width: 100%; font: inherit; padding: 12px; border-radius: 10px; color: var(--text);
+  background: rgba(255,255,255,.06); border: 1px solid var(--card-border);
+}
+.receipt input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.receipt input.invalid { border-color: var(--danger); }
+.receipt .muted { margin: 4px 0 0; font-size: .8rem; }
+.receipt .msg { margin: 4px 0 0; min-height: 0; }
+
 /* Knapper */
 .btn {
   font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 12px 22px; cursor: pointer;

@@ -70,6 +70,8 @@ curl -L -H 'Content-Type: text/plain' "$API_URL" -d '{
 - Klik **Admin** nederst på siden, skriv kodeordet og klik **Luk afstemningen**. Samme sted kan den genåbnes.
 - **Nødløsning:** skriv `lukket` i `Config` → `status` i arket.
 
+Ved afstemning kan man valgfrit angive en mail og få en kvittering sendt fra admins Gmail (mailen gemmes ikke). Det kræver, at scriptet er godkendt til at sende mail.
+
 Fejlstemmer kan rettes ved at slette personens rækker i fanen `Stemmer`.
 
 ## API

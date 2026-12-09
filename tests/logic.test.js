@@ -11,6 +11,7 @@ vm.runInNewContext(src, ctx);
 const plain = (fn) => (...a) => JSON.parse(JSON.stringify(fn(...a))); // vm-arrays -> almindelige arrays
 const validatePoints = plain(ctx.module.exports.validatePoints);
 const computeResults = plain(ctx.module.exports.computeResults);
+const isValidEmail = ctx.module.exports.isValidEmail;
 
 const menus = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ({ id, name: 'Menu ' + id.toUpperCase(), link: '' }));
 
@@ -65,4 +66,13 @@ test('ingen stemmer = ingen vinder', () => {
   const r = computeResults(menus, []);
   assert.deepStrictEqual(r.winners, []);
   assert.strictEqual(r.voterCount, 0);
+});
+
+test('mailvalidering', () => {
+  assert.ok(isValidEmail('anja@example.dk'));
+  assert.ok(isValidEmail(' lars.hansen+nyt@gmail.com '));
+  assert.ok(!isValidEmail('anja'));
+  assert.ok(!isValidEmail('anja@dk'));
+  assert.ok(!isValidEmail('a@b.dk, c@d.dk'));
+  assert.ok(!isValidEmail(''));
 });

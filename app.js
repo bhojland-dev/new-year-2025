@@ -9,6 +9,10 @@
   var selected = null;    // valgt navn
   var points = {};        // menuId -> point
   var busy = false;
+  var email = '';         // valgfri mail til kvittering (gemmes ikke)
+  var EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/;
+
+  function emailOk() { return !email.trim() || EMAIL_RE.test(email.trim()); }
 
   var $ = function (id) { return document.getElementById(id); };
   var app = $('app');
@@ -133,7 +137,7 @@
       return el('button', {
         class: 'name-btn', type: 'button', disabled: p.voted,
         'aria-label': p.voted ? p.name + ' (har stemt)' : p.name,
-        onclick: function () { selected = p.name; points = {}; renderVote(); window.scrollTo(0, 0); }
+        onclick: function () { selected = p.name; points = {}; email = ''; renderVote(); window.scrollTo(0, 0); }
       }, [p.name, p.voted ? el('span', { class: 'tick', text: '✓ har stemt' }) : null]);
     });
     render([el('div', { class: 'card' }, [
@@ -153,7 +157,7 @@
         el('div', null, [el('strong', { text: String(left) }), ' point tilbage']),
         el('div', { class: 'bar' }, [el('span', { style: 'width:' + (used / R.TOTAL * 100) + '%' })])
       ]),
-      el('button', { class: 'btn', type: 'button', disabled: left !== 0 || busy, text: 'Stem', onclick: confirmVote })
+      el('button', { class: 'btn vote-submit', type: 'button', disabled: left !== 0 || busy || !emailOk(), text: 'Stem', onclick: confirmVote })
     ]);
 
     var list = state.menus.map(function (m) {
@@ -174,13 +178,25 @@
 
     render([
       el('div', { class: 'actions' }, [
-        el('div', null, ['Du stemmer som ', el('strong', { text: selected })]),
-        el('button', { class: 'linklike', type: 'button', text: 'Skift navn', onclick: function () { selected = null; points = {}; renderNames(); } })
+        el('div', null, ['Du stemmer som ', el('strong', { text: selected })])
       ]),
       el('p', { class: 'muted', text: 'Fordel præcis ' + R.TOTAL + ' point. Maks ' + R.MAX_PER_MENU + ' point pr. menu – 0 er fint.' }),
       budget,
       el('div', null, list),
-      el('button', { class: 'btn block', type: 'button', disabled: left !== 0 || busy, text: left === 0 ? 'Afgiv stemme 🥂' : 'Brug alle ' + R.TOTAL + ' point for at stemme', onclick: confirmVote }),
+      el('div', { class: 'card receipt' }, [
+        el('label', { for: 'email', text: 'Vil du have en kvittering på mail? (valgfrit)' }),
+        el('input', { id: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'din@mail.dk', value: email,
+          oninput: function (e) {
+            email = e.target.value;
+            var ok = emailOk();
+            e.target.classList.toggle('invalid', !ok);
+            $('emailMsg').textContent = ok ? '' : 'Mailadressen ser ikke rigtig ud.';
+            document.querySelectorAll('.vote-submit').forEach(function (b) { b.disabled = left !== 0 || busy || !ok; });
+          } }),
+        el('p', { class: 'msg', id: 'emailMsg' }),
+        el('p', { class: 'muted', text: 'Mailen bruges kun til at sende kvitteringen og gemmes ikke.' })
+      ]),
+      el('button', { class: 'btn block vote-submit', type: 'button', disabled: left !== 0 || busy || !emailOk(), text: left === 0 ? 'Afgiv stemme 🥂' : 'Brug alle ' + R.TOTAL + ' point for at stemme', onclick: confirmVote }),
       el('p', { class: 'msg', id: 'voteMsg', role: 'alert' })
     ]);
   }
@@ -206,6 +222,7 @@
         return el('li', null, [el('span', { text: m.name }), el('strong', { text: points[m.id] + ' p' })]);
       });
     $('confirmList').replaceChildren.apply($('confirmList'), items);
+    $('confirmMail').textContent = email.trim() ? 'Kvittering sendes til ' + email.trim() + '.' : '';
     dlg.returnValue = '';
     dlg.showModal();
     dlg.addEventListener('close', function onClose() {
@@ -219,13 +236,13 @@
     renderVote();
     var payload = {};
     state.menus.forEach(function (m) { payload[m.id] = points[m.id] || 0; });
-    apiPost({ action: 'vote', name: selected, points: payload }).then(function (s) {
+    apiPost({ action: 'vote', name: selected, points: payload, email: email.trim() }).then(function (s) {
       state = s;
       localStorage.setItem(STORE_KEY, selected);
-      var who = selected;
-      selected = null; points = {}; busy = false;
+      var who = selected, mail = email.trim();
+      selected = null; points = {}; email = ''; busy = false;
       header();
-      renderThanks(who);
+      renderThanks(who, s.receipt, mail);
       Confetti.burst();
     }).catch(function (err) {
       busy = false;
@@ -236,12 +253,20 @@
     });
   }
 
-  function renderThanks(name) {
+  function receiptText(status, mail) {
+    if (status === 'sent' || status === 'demo') return '📧 Kvittering sendt til ' + mail + (status === 'demo' ? ' (ikke i demo)' : '') + '.';
+    if (status === 'failed' || status === 'invalid') return 'Kvitteringen kunne ikke sendes, men din stemme er registreret.';
+    return null;
+  }
+
+  function renderThanks(name, receipt, mail) {
+    var rt = receiptText(receipt, mail);
     render([el('div', { class: 'card center' }, [
       el('div', { class: 'winner' }, [
         el('div', { class: 'trophy', text: '🥂' }),
         el('h2', { text: 'Tak, ' + name + '!' }),
         el('p', { text: 'Din stemme er afgivet.' }),
+        rt ? el('p', { text: rt }) : null,
         el('p', { class: 'muted', text: 'Resultatet vises her, når afstemningen er lukket.' })
       ]),
       el('div', { class: 'row', style: 'justify-content:center' }, [
@@ -420,6 +445,10 @@
             d.menus.forEach(function (m) { var p = b.points[m.id] || 0; if (p < 0 || p > RULES.MAX_PER_MENU) throw new Error('Ugyldige point'); t += p; });
             if (t !== RULES.TOTAL) throw new Error('Du skal bruge præcis ' + RULES.TOTAL + ' point.');
             d.menus.forEach(function (m) { d.votes.push({ name: b.name, menuId: m.id, points: b.points[m.id] || 0 }); });
+            save(d);
+            var v = view(d);
+            v.receipt = b.email ? 'demo' : null;
+            return v;
           } else if (b.action === 'close' || b.action === 'reopen') {
             if (b.password !== 'demo') throw new Error('Forkert kodeord. (Demo: brug "demo")');
             d.closed = b.action === 'close';

@@ -65,7 +65,7 @@ function doPost(e) {
   return handle_(function () {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     switch (body.action) {
-      case 'vote': return vote_(body.name, body.points);
+      case 'vote': return vote_(body.name, body.points, body.email);
       case 'close': requireAdmin_(body.password); setConfig_('status', 'lukket'); return getState_();
       case 'reopen': requireAdmin_(body.password); setConfig_('status', 'åben'); return getState_();
       case 'config': requireAdmin_(body.password); return saveConfig_(body);
@@ -173,7 +173,7 @@ function getState_() {
 
 // ---------- Stemmeafgivning ----------
 
-function vote_(name, points) {
+function vote_(name, points, email) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -190,10 +190,47 @@ function vote_(name, points) {
     var sh = sheet_(SHEETS.VOTES);
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
     SpreadsheetApp.flush();
-    return getState_();
   } finally {
     lock.releaseLock();
   }
+  var state = getState_();
+  state.receipt = sendReceipt_(email, name, menus, clean, now, cfg);
+  return state;
+}
+
+/** Sender kvittering, hvis der er angivet en gyldig mail. Mailen gemmes ikke. */
+function sendReceipt_(email, name, menus, clean, when, cfg) {
+  email = String(email || '').trim();
+  if (!email) return null;
+  if (!isValidEmail(email)) return 'invalid';
+  try {
+    var lines = menus.filter(function (m) { return clean[m.id] > 0; })
+      .sort(function (a, b) { return clean[b.id] - clean[a.id]; });
+    var title = cfg.titel || 'Nytårsmenu';
+    var stamp = Utilities.formatDate(when, 'Europe/Copenhagen', "d. MMMM yyyy 'kl.' HH:mm");
+    var text = 'Hej ' + name + '\n\nTak for din stemme til ' + title + '. Her er din fordeling:\n\n' +
+      lines.map(function (m) { return '  ' + clean[m.id] + ' point  ' + m.name; }).join('\n') +
+      '\n\nAfgivet ' + stamp + '.\nResultatet vises på siden, når afstemningen er lukket.\n\nGodt nytår! 🥂';
+    var html = '<div style="font-family:Arial,sans-serif;color:#222">' +
+      '<p>Hej ' + esc_(name) + '</p><p>Tak for din stemme til <b>' + esc_(title) + '</b>. Her er din fordeling:</p>' +
+      '<table style="border-collapse:collapse">' + lines.map(function (m) {
+        return '<tr><td style="padding:4px 12px 4px 0;text-align:right"><b>' + clean[m.id] + '</b> point</td><td style="padding:4px 0">' + esc_(m.name) + '</td></tr>';
+      }).join('') + '</table><p style="color:#666">Afgivet ' + esc_(stamp) + '. Resultatet vises på siden, når afstemningen er lukket.</p><p>Godt nytår! 🥂</p></div>';
+    MailApp.sendEmail({ to: email, subject: 'Kvittering: din stemme til ' + title, body: text, htmlBody: html, name: title });
+    return 'sent';
+  } catch (err) {
+    Logger.log('Kvittering fejlede: ' + err);
+    return 'failed';
+  }
+}
+
+function esc_(s) {
+  return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+
+/** Ren funktion (testes i Node). */
+function isValidEmail(s) {
+  return /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(String(s || '').trim()) && String(s).length <= 254;
 }
 
 /** Ren funktion (testes i Node). Returnerer {menuId: point} for alle menuer. */
@@ -299,4 +336,4 @@ function replaceRows_(name, rows, width) {
 }
 
 // Gør de rene funktioner tilgængelige for Node-tests (ignoreres af Apps Script).
-if (typeof module !== 'undefined') module.exports = { validatePoints: validatePoints, computeResults: computeResults, RULES: RULES };
+if (typeof module !== 'undefined') module.exports = { isValidEmail: isValidEmail, validatePoints: validatePoints, computeResults: computeResults, RULES: RULES };
