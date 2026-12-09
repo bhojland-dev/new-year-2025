@@ -132,6 +132,7 @@ main { max-width: 720px; margin: 0 auto 32px; }
 .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
 .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--card-border); box-shadow: none; }
 .btn.block { width: 100%; padding: 16px; font-size: 1.05rem; }
+.btn.ghost.block { margin-top: 10px; padding: 13px; font-size: .95rem; }
 .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
 .actions { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0 16px; flex-wrap: wrap; }
 .linklike { font: inherit; background: none; border: none; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 4px; }

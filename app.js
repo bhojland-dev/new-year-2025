@@ -184,8 +184,15 @@
       budget,
       el('div', null, list),
       el('button', { class: 'btn block vote-submit', type: 'button', disabled: left !== 0 || busy, text: left === 0 ? 'Afgiv stemme 🥂' : 'Brug alle ' + R.TOTAL + ' point for at stemme', onclick: confirmVote }),
-      el('p', { class: 'msg', id: 'voteMsg', role: 'alert' })
+      el('p', { class: 'msg', id: 'voteMsg', role: 'alert' }),
+      el('button', { class: 'btn ghost block', type: 'button', disabled: busy, text: 'Annullér – stem ikke nu', onclick: cancelVote })
     ]);
+  }
+
+  function cancelVote() {
+    selected = null; points = {}; email = '';
+    renderNames();
+    window.scrollTo(0, 0);
   }
 
   function change(id, delta) {
