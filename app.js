@@ -245,8 +245,7 @@
         el('p', { class: 'muted', text: 'Resultatet vises her, når afstemningen er lukket.' })
       ]),
       el('div', { class: 'row', style: 'justify-content:center' }, [
-        el('button', { class: 'btn ghost', type: 'button', text: 'Opdatér', onclick: function () { load(); } }),
-        el('button', { class: 'btn ghost', type: 'button', text: 'Stem for en anden', onclick: function () { localStorage.removeItem(STORE_KEY); renderNames(); } })
+        el('button', { class: 'btn ghost', type: 'button', text: 'Opdatér', onclick: function () { load(); } })
       ])
     ])]);
   }
