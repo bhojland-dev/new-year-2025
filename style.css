@@ -1,0 +1,172 @@
+:root {
+  --bg: #0b1026;
+  --bg2: #151b3d;
+  --card: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(232, 201, 130, 0.22);
+  --gold: #e8c982;
+  --gold-strong: #f3d48b;
+  --champagne: #f7ecd2;
+  --text: #f4f1ea;
+  --muted: #a9adc6;
+  --danger: #ff8a8a;
+  --ok: #9be7b0;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 60%) fixed, var(--bg);
+  line-height: 1.5;
+  padding: 0 16px env(safe-area-inset-bottom);
+}
+
+/* Diskret stjernehimmel */
+.sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 70%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 15%, #f3d48b99 50%, transparent 51%),
+    radial-gradient(1px 1px at 75% 40%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 80%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 20% 90%, #f3d48b77 50%, transparent 51%),
+    radial-gradient(1px 1px at 65% 60%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 45% 35%, #fff4 50%, transparent 51%);
+  background-size: 400px 400px;
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+@keyframes twinkle { from { opacity: .6; } to { opacity: 1; } }
+
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+.hero { text-align: center; padding: 40px 0 16px; max-width: 720px; margin: 0 auto; }
+.eyebrow { color: var(--gold); letter-spacing: .25em; text-transform: uppercase; font-size: .75rem; margin: 0 0 6px; }
+h1 {
+  font-family: "Playfair Display", Georgia, serif; font-weight: 700;
+  font-size: clamp(2rem, 7vw, 3.2rem); margin: 0;
+  background: linear-gradient(180deg, var(--champagne), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+h2 { font-family: "Playfair Display", Georgia, serif; color: var(--champagne); margin: 0 0 12px; font-size: 1.4rem; }
+.deadline { color: var(--champagne); margin: 10px 0 0; }
+.progress { color: var(--muted); margin: 4px 0 0; font-size: .9rem; }
+
+main { max-width: 720px; margin: 0 auto 32px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 20px; backdrop-filter: blur(6px); margin-bottom: 16px;
+}
+.center { text-align: center; }
+.muted { color: var(--muted); font-size: .9rem; }
+.msg { min-height: 1.2em; color: var(--danger); font-size: .9rem; margin: 8px 0 0; }
+
+/* Navnevalg */
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.name-btn {
+  font: inherit; color: var(--text); background: rgba(255,255,255,.04);
+  border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 10px; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.name-btn:hover:not(:disabled) { background: rgba(232,201,130,.12); border-color: var(--gold); }
+.name-btn:active:not(:disabled) { transform: scale(.98); }
+.name-btn:disabled { opacity: .45; cursor: default; }
+.name-btn .tick { display: block; font-size: .75rem; color: var(--ok); }
+
+/* Pointtæller (sticky) */
+.budget {
+  position: sticky; top: 8px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: rgba(11,16,38,.9); border: 1px solid var(--card-border); border-radius: var(--radius);
+  padding: 12px 16px; margin-bottom: 12px; backdrop-filter: blur(8px);
+}
+.budget .left { font-size: 1.05rem; }
+.budget strong { font-size: 1.6rem; color: var(--gold-strong); font-variant-numeric: tabular-nums; }
+.budget.done strong { color: var(--ok); }
+.budget.over strong { color: var(--danger); }
+.bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 6px; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--champagne)); transition: width .2s; }
+
+/* Menuer */
+.menu {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border: 1px solid var(--card-border); border-radius: 12px;
+  background: rgba(255,255,255,.03); margin-bottom: 10px;
+}
+.menu.has-points { border-color: var(--gold); background: rgba(232,201,130,.08); }
+.menu .info { min-width: 0; }
+.menu .name { font-weight: 600; overflow-wrap: anywhere; }
+.menu a { color: var(--gold); font-size: .85rem; text-decoration: none; }
+.menu a:hover { text-decoration: underline; }
+.stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.stepper button {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold);
+  background: transparent; color: var(--gold); font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.stepper button:disabled { opacity: .25; cursor: default; }
+.stepper button:not(:disabled):hover { background: rgba(232,201,130,.15); }
+.stepper .val { width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Knapper */
+.btn {
+  font: inherit; font-weight: 600; border: none; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+  color: #1b1405; background: linear-gradient(180deg, var(--gold-strong), var(--gold));
+  box-shadow: 0 4px 18px rgba(232,201,130,.25);
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--card-border); box-shadow: none; }
+.btn.block { width: 100%; padding: 16px; font-size: 1.05rem; }
+.row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+.actions { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0 16px; flex-wrap: wrap; }
+.linklike { font: inherit; background: none; border: none; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 4px; }
+
+/* Resultater */
+.winner { text-align: center; padding: 28px 20px; }
+.winner .trophy { font-size: 3rem; }
+.winner .wname { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.6rem, 6vw, 2.4rem); color: var(--gold-strong); margin: 6px 0; }
+.result { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.result:last-child { border-bottom: none; }
+.result .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.result .rank { color: var(--gold); font-weight: 600; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.result .pts { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.result .sub { color: var(--muted); font-size: .8rem; }
+.result.first .name { color: var(--gold-strong); }
+
+/* Dialoger */
+dialog {
+  border: 1px solid var(--card-border); border-radius: var(--radius); background: #12183a; color: var(--text);
+  padding: 22px; width: min(420px, calc(100vw - 32px));
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog label { display: block; margin-bottom: 6px; color: var(--muted); }
+dialog input {
+  width: 100%; font: inherit; padding: 12px; border-radius: 10px; color: var(--text);
+  background: rgba(255,255,255,.06); border: 1px solid var(--card-border);
+}
+.confirm-list { list-style: none; padding: 0; margin: 8px 0; }
+.confirm-list li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+
+.spinner {
+  width: 36px; height: 36px; margin: 20px auto; border-radius: 50%;
+  border: 3px solid rgba(232,201,130,.2); border-top-color: var(--gold); animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.foot { text-align: center; padding: 8px 0 28px; font-size: .85rem; }
+.demo-banner { text-align: center; font-size: .8rem; color: #1b1405; background: var(--gold); border-radius: 0 0 10px 10px; padding: 4px 10px; max-width: 720px; margin: 0 auto; }
+
+@media (max-width: 480px) {
+  body { padding: 0 12px; }
+  .hero { padding-top: 28px; }
+  .card { padding: 16px; }
+  .menu { padding: 12px; }
+  .stepper button { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky { animation: none; }
+}
