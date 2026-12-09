@@ -66,7 +66,7 @@ main { max-width: 720px; margin: 0 auto 32px; }
 .msg { min-height: 1.2em; color: var(--danger); font-size: .9rem; margin: 8px 0 0; }
 
 /* Navnevalg */
-.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.names { display: flex; flex-direction: column; gap: 10px; }
 .name-btn {
   font: inherit; color: var(--text); background: rgba(255,255,255,.04);
   border: 1px solid var(--card-border); border-radius: 12px; padding: 14px 10px; cursor: pointer;
@@ -112,7 +112,7 @@ main { max-width: 720px; margin: 0 auto 32px; }
 .stepper .val { width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Kvittering */
-.receipt { margin-top: 6px; }
+.receipt { margin: 14px 0 4px; }
 .receipt label { display: block; margin-bottom: 8px; }
 .receipt input {
   width: 100%; font: inherit; padding: 12px; border-radius: 10px; color: var(--text);

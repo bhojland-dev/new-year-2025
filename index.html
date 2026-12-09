@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="sky" aria-hidden="true"></div>
@@ -44,20 +44,25 @@
   </dialog>
 
   <dialog id="confirmDialog">
-    <form method="dialog">
+    <form method="dialog" novalidate>
       <h2>Afgiv stemme?</h2>
       <p id="confirmText"></p>
       <ul id="confirmList" class="confirm-list"></ul>
-      <p id="confirmMail"></p>
+      <div class="receipt">
+        <label for="confirmEmail">Vil du have en kvittering på mail? (valgfrit)</label>
+        <input id="confirmEmail" type="email" inputmode="email" autocomplete="email" placeholder="din@mail.dk">
+        <p class="msg" id="confirmEmailMsg"></p>
+        <p class="muted">Mailen bruges kun til at sende kvitteringen og gemmes ikke.</p>
+      </div>
       <p class="muted">Når du har stemt, kan du ikke ændre din stemme.</p>
       <div class="row">
         <button value="cancel" class="btn ghost">Tilbage</button>
-        <button value="ok" class="btn">Ja, stem</button>
+        <button value="ok" class="btn" id="confirmOk">Ja, stem</button>
       </div>
     </form>
   </dialog>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

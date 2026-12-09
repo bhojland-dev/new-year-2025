@@ -157,7 +157,7 @@
         el('div', null, [el('strong', { text: String(left) }), ' point tilbage']),
         el('div', { class: 'bar' }, [el('span', { style: 'width:' + (used / R.TOTAL * 100) + '%' })])
       ]),
-      el('button', { class: 'btn vote-submit', type: 'button', disabled: left !== 0 || busy || !emailOk(), text: 'Stem', onclick: confirmVote })
+      el('button', { class: 'btn vote-submit', type: 'button', disabled: left !== 0 || busy, text: 'Stem', onclick: confirmVote })
     ]);
 
     var list = state.menus.map(function (m) {
@@ -183,20 +183,7 @@
       el('p', { class: 'muted', text: 'Fordel præcis ' + R.TOTAL + ' point. Maks ' + R.MAX_PER_MENU + ' point pr. menu – 0 er fint.' }),
       budget,
       el('div', null, list),
-      el('div', { class: 'card receipt' }, [
-        el('label', { for: 'email', text: 'Vil du have en kvittering på mail? (valgfrit)' }),
-        el('input', { id: 'email', type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'din@mail.dk', value: email,
-          oninput: function (e) {
-            email = e.target.value;
-            var ok = emailOk();
-            e.target.classList.toggle('invalid', !ok);
-            $('emailMsg').textContent = ok ? '' : 'Mailadressen ser ikke rigtig ud.';
-            document.querySelectorAll('.vote-submit').forEach(function (b) { b.disabled = left !== 0 || busy || !ok; });
-          } }),
-        el('p', { class: 'msg', id: 'emailMsg' }),
-        el('p', { class: 'muted', text: 'Mailen bruges kun til at sende kvitteringen og gemmes ikke.' })
-      ]),
-      el('button', { class: 'btn block vote-submit', type: 'button', disabled: left !== 0 || busy || !emailOk(), text: left === 0 ? 'Afgiv stemme 🥂' : 'Brug alle ' + R.TOTAL + ' point for at stemme', onclick: confirmVote }),
+      el('button', { class: 'btn block vote-submit', type: 'button', disabled: left !== 0 || busy, text: left === 0 ? 'Afgiv stemme 🥂' : 'Brug alle ' + R.TOTAL + ' point for at stemme', onclick: confirmVote }),
       el('p', { class: 'msg', id: 'voteMsg', role: 'alert' })
     ]);
   }
@@ -222,7 +209,22 @@
         return el('li', null, [el('span', { text: m.name }), el('strong', { text: points[m.id] + ' p' })]);
       });
     $('confirmList').replaceChildren.apply($('confirmList'), items);
-    $('confirmMail').textContent = email.trim() ? 'Kvittering sendes til ' + email.trim() + '.' : '';
+    var input = $('confirmEmail'), ok = $('confirmOk'), msg = $('confirmEmailMsg');
+    input.value = email;
+    input.classList.remove('invalid');
+    msg.textContent = '';
+    ok.disabled = !emailOk();
+    if (!emailOk()) { input.classList.add('invalid'); msg.textContent = 'Mailadressen ser ikke rigtig ud.'; }
+    input.oninput = function () {
+      email = input.value;
+      var valid = emailOk();
+      input.classList.toggle('invalid', !valid);
+      msg.textContent = valid ? '' : 'Mailadressen ser ikke rigtig ud.';
+      ok.disabled = !valid;
+    };
+    input.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (!ok.disabled) dlg.close('ok'); }
+    };
     dlg.returnValue = '';
     dlg.showModal();
     dlg.addEventListener('close', function onClose() {
@@ -268,9 +270,6 @@
         el('p', { text: 'Din stemme er afgivet.' }),
         rt ? el('p', { text: rt }) : null,
         el('p', { class: 'muted', text: 'Resultatet vises her, når afstemningen er lukket.' })
-      ]),
-      el('div', { class: 'row', style: 'justify-content:center' }, [
-        el('button', { class: 'btn ghost', type: 'button', text: 'Opdatér', onclick: function () { load(); } })
       ])
     ])]);
   }
